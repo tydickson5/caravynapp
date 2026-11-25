@@ -10,23 +10,39 @@ import SwiftUI
 struct WelcomeOnboardView: View {
     
     @Binding var showWelcomeOnboardView: Bool
+    
+    private let images = [
+        "image1",
+        "image2",
+        "image3",
+        "image4"
+    ]
+
+    @State private var selectedImage = "image1"
 
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                Image("OnboardBackground")
+                Image(selectedImage)
                     .resizable()
                     .scaledToFill()
                     .frame(width: geo.size.width, height: geo.size.height)
                     .clipped()
+                    .onAppear {
+                        selectedImage = images.randomElement() ?? "image1"
+                    }
 
-                VStack(alignment: .leading, spacing: 50) {
+                VStack(alignment: .leading, spacing: 10) {
                     Text("Caravyn")
                         .bold()
                         .foregroundStyle(.dark)
                         .padding(.top, 80)
+                        .font(.largeTitle)
+                    Text("Find your next adventure")
+                        .bold()
+                        .foregroundStyle(.dark)
                     Spacer()
-                    Text("Thank you for taking the time to use my app. If you have any suggestions feel free to reach out personally to me at tydickson255@gmail.com. Your feedback will probably get used and will make the app better. Thank you.")
+                    Text("Thank you for taking the time to try out my app. If you have any suggestions feel free to reach out personally to me at tydickson255@gmail.com. Your feedback will probably get used and will make the app better. Thank you -Ty")
                         .padding()
                         .foregroundStyle(.lightBlue)
                         .background(.white.opacity(0.8))
@@ -34,7 +50,6 @@ struct WelcomeOnboardView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .multilineTextAlignment(.leading)
 
-                    Spacer()
 
                     Button(action: {
                         showWelcomeOnboardView = false
