@@ -123,12 +123,19 @@ class AuthStore: ObservableObject {
         ToastManager.shared.success("Welcome")
     }
     
-    func logOut(){
-        isAuthenticated = false
-        user = nil
-        session = nil
-        //authService.removeSession()
-        userCache.removeUser()
+    func logOut() async {
+        do {
+            isAuthenticated = false
+            user = nil
+            session = nil
+            try await authService.removeSession()
+            userCache.removeUser()
+            ToastManager.shared.success("Logged Out")
+        } catch {
+            ToastManager.shared.error("Error Logging Out")
+            print(error)
+        }
+        
     }
     
     func refreshProfile() async{
@@ -162,9 +169,10 @@ class AuthStore: ObservableObject {
                 throw NSError(domain: "deleteAccount", code: (response as? HTTPURLResponse)?.statusCode ?? -1)
             }
             
-            logOut()
+            await logOut()
         } catch {
-            
+            print(error)
+            ToastManager.shared.error("Error deleting account")
         }
     }
 }

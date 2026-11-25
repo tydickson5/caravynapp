@@ -108,7 +108,7 @@ struct AccountSettingsView: View {
                     .alert(isPresented: $showAlert){
                         Alert(title: Text("Log out"), message: Text("Are you sure you want to log out?"), primaryButton: .destructive(Text("Log out")){
                             Task{
-                                authStore.logOut()
+                                await authStore.logOut()
                             }
                         }, secondaryButton: .cancel())
                     }
