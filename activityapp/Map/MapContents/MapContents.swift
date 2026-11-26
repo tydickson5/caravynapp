@@ -16,7 +16,7 @@ struct MapContents: MapContent {
     var body: some MapContent {
         ForEach(visiblePosts, id: \.post.id) { entry in
             let post = entry.post
-            let showDetail = zoomLevel < 0.30 || entry.isRecent
+            let showDetail = zoomLevel < 100.0 || entry.isRecent
             
             Annotation("", coordinate: post.coordinate!) {
                 PostMapAnnotation(post: post, isRecent: entry.isRecent, showDetail: showDetail, postStore: postStore)
