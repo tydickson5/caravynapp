@@ -14,7 +14,7 @@ enum SupabaseHandler
     ///Limit Number of Users
     static let maxNumberOfUsers = 250
     
-    static let ipAddress: String =  "192.168.4.109"
+    static let ipAddress: String =  "172.25.95.249"
     
     static let localBackendURL: String = "http://\(ipAddress):3000"
     

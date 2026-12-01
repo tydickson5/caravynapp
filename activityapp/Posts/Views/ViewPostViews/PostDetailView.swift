@@ -132,7 +132,7 @@ struct PostDetailView: View {
                             if(comment.user_id == userId){
                                 Button(action:{
                                     Task{
-                                        let deletedComment = await commentService.deleteComment(commentId: comment.id)
+                                        _ = await commentService.deleteComment(commentId: comment.id)
 
                                         comments = comments.filter{$0.id != comment.id}
                                             
