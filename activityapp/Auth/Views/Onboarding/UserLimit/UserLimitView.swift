@@ -23,7 +23,7 @@ struct UserLimitView: View {
                 Text("Apply to join the waitlist, so you can reserve a spot to use the app before our full release.")
                 
                 Button(action:{
-                    if let url = URL(string: "https://caravyn.com") {
+                    if let url = URL(string: "https://caravyn.com/waitlist") {
                         openURL(url)
                     }
                 }){
