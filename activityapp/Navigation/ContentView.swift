@@ -169,7 +169,10 @@ struct ContentView: View {
                                 PostDetailView(post: post)
                             }
                             .sheet(item: $navigationHandler.selectedTrip) { trip in
-                                TripDetailView(trip: trip, posts: navigationHandler.tripPosts)
+                                NavigationStack {
+                                    TripDetailView(trip: trip, posts: navigationHandler.tripPosts)
+                                }
+                                .presentationDragIndicator(.visible)
                             }
                             .task {
                                 if(authStore.user!.user_default_view == "home"){

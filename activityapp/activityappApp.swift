@@ -40,17 +40,25 @@ struct activityappApp: App {
                 .environmentObject(tripsStore)
                 .environment(\.appDelegate, appDelegate)
                 .task {
-                    await authStore.loadSession()
                     authStore.appDelegate = appDelegate
                     appDelegate.authStore = authStore
+                    await authStore.loadSession()
 
                 }
                 .toast()
                 .onOpenURL { url in
                     Task{
-                        print("OPEN URL:", url.absoluteString)
                         
-                        switch url.host{
+                        print("OPEN URL:", url.absoluteString)
+
+                        // Universal Links: https://caravyn.com/trip/<id>
+                        if url.scheme == "https" || url.scheme == "http" {
+                            await handleUniversalLink(url)
+                            return
+                        }
+
+                        // Custom scheme links (your existing logic)
+                        switch url.host {
                         case "auth-callback":
                             do {
                                 try await notificationCallbackService.authCallback(url: url)
@@ -70,29 +78,11 @@ struct activityappApp: App {
                                 print(error)
                             }
                             break
-                        default:
-                            return
+                        default: return
                         }
+                        
 
-                        /*Password reset first
-                        if url.host == "reset-password" ||
-                           url.absoluteString.contains("type=recovery") {
 
-                            Task {
-                                do {
-                                    try await SupabaseHandler.client.auth.session(from: url)
-
-                                    await MainActor.run {
-                                        showResetPassword = true
-                                    }
-                                } catch {
-                                    print(error)
-                                }
-                            }
-
-                            return
-                        }
-                         */
                         var waited = 0
                         while authStore.isLoading && waited < 50 {
                             try? await Task.sleep(nanoseconds: 100_000_000) // 0.1 seconds
@@ -111,6 +101,35 @@ struct activityappApp: App {
                     ResetPasswordView(isPresented: $showResetPassword)
                         .environmentObject(authStore)
                 }
+        }
+    }
+    
+    @MainActor
+    func handleUniversalLink(_ url: URL) async {
+        let parts = url.pathComponents          // ["/", "trip", "<id>"]
+        guard parts.count >= 3 else { return }
+        let id = parts[2]
+
+        var waited = 0
+        while authStore.isLoading && waited < 50 {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            waited += 1
+        }
+        guard authStore.isAuthenticated else {
+            ToastManager.shared.error("You are not logged in")
+            return
+        }
+
+        switch parts[1] {
+        case "trip":
+            appDelegate.pendingTripId = id
+            NotificationCenter.default.post(name: .notificationTapped, object: nil,
+                                            userInfo: ["tripId": id])
+        case "friend":
+            appDelegate.pendingFriendId = id
+            NotificationCenter.default.post(name: .notificationTapped, object: nil,
+                                            userInfo: ["friendId": id])
+        default: break
         }
     }
 }

@@ -17,13 +17,17 @@ struct TripDetailView: View {
     @State var posts: [Post]
     @State var usersInTrip: [AppUser] = []
     
+    private var topPost: [Post] {
+        posts.sorted{ $0.post_likes > $1.post_likes}.prefix(1).map{$0}
+    }
+    
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 15) {
-                HStack{
+                HStack {
                     Text(trip.name).font(.title2)
                     Spacer()
-                    
+                    ShareTripElement(trip: trip, image: topPost.first)
                 }
                 
                 HStack{
