@@ -117,6 +117,9 @@ struct AccountView: View {
             
             await countriesVisitedStore.loadUserCountries(userId: user.id)
         }
+        .onChange(of: postStore.userPosts) { _, _ in
+            extraPosts = postsNotInAnyTrip()
+        }
         
     }
     

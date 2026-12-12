@@ -113,6 +113,12 @@ class PostStore: ObservableObject {
         
         do {
             let deleted = try await uploadPostService.deletePost(post: post, backendService: backendService)
+            if(deleted){
+                print(deleted)
+                publicPosts.removeAll(where: { $0.id == post.id })
+                userPosts.removeAll(where: {$0.id == post.id})
+                friendPosts.removeAll(where: {$0.id == post.id})
+            }
         } catch {
             ToastManager.shared.error("Error deleting post")
             return
