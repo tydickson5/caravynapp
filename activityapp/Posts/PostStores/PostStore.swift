@@ -94,13 +94,13 @@ class PostStore: ObservableObject {
                 userPosts.append(newPost)
                 return true
             } else {
-                ToastManager.shared.error("Error creating post")
+                ToastManager.shared.warning("Error will post later")
                 return false
             }
             
         } catch {
             print(error)
-            ToastManager.shared.error("Error creating post")
+            ToastManager.shared.warning("Error will post later")
             return false
         }
     }

@@ -67,13 +67,7 @@ struct AccountView: View {
 
                         .padding(.top, 10)
                         .padding(.bottom, 10)
-                        if(!pendingStore.pendingPosts.isEmpty){
-                            HStack {
-                                Text("\(pendingStore.pendingPosts.count) uploading posts")
-                            }
-                            .padding(.top, 20)
-                            .padding(.bottom, 20)
-                        }
+                        PendingPostListElement(posts: pendingStore.pendingPosts)
                         TripListElement(level: 1, trips: tripStore.trips)
                         HStack{
                             Text("Posts not in trip").font(.title3)

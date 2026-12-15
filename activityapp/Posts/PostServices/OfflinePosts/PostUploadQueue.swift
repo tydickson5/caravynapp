@@ -66,45 +66,41 @@ final class PostUploadQueue {
     
     private func attempt(_ post: PendingPost, postStore: PostStore) async {
         guard post.attempts < maxAttempts else { return }
-        
         guard await inFlightTracker.claim(post.id) else { return }
-        
-        let mediaURL = PendingPostService.shared.fileURL(for: post.media_url!)
-        
-        var result: Bool
 
-        switch post.media_type {
-        case "image":
-            guard let image = UIImage(contentsOfFile: mediaURL.path) else { return }
-            result = await postStore.createPost(isImagePost: true, postId: post.id,
-                                           imageURL: image, videoURL: nil, userId: post.user_id, groupId: post.group_id,
-                caption: post.caption, latitude: post.latitude!, longitude: post.longitude!,
-                                           state: post.public_post ? "public" : "friends", created_at: post.created_at ?? nil
-            )
-        case "video":
-            guard let thumbFilename = post.thumbnailFilename,
-                  let thumbnail = UIImage(contentsOfFile: PendingPostService.shared.fileURL(for: thumbFilename).path)
-            else { return }
-            result = await postStore.createPost(isImagePost: false, postId: post.id, imageURL: nil,
-                videoURL: mediaURL, userId: post.user_id,
-                groupId: post.group_id, caption: post.caption, latitude: post.latitude!,
-                                                  longitude: post.longitude!, state: post.public_post ? "public" : "friends", created_at: post.created_at ?? nil
-            )
-            
-            
-        default:
-            PendingPostService.shared.remove(post)
-            return
-        }
-        
-        // Success — remove from the durable queue
-        
-        
-        if(result){
+        let result = await upload(post, postStore: postStore)
+
+        await inFlightTracker.release(post.id)
+
+        // the user may have removed it while it was uploading
+        guard PendingPostService.shared.allPending().contains(where: { $0.id == post.id }) else { return }
+
+        if result {
             PendingPostService.shared.remove(post)
         } else {
             PendingPostService.shared.incrementAttempts(post)
         }
-            
+    }
+
+    private func upload(_ post: PendingPost, postStore: PostStore) async -> Bool {
+        guard let filename = post.media_url,
+              let lat = post.latitude, let lon = post.longitude else { return false }
+        let mediaURL = PendingPostService.shared.fileURL(for: filename)
+        let state = post.public_post ? "public" : "friends"
+
+        switch post.media_type {
+        case "image":
+            guard let image = UIImage(contentsOfFile: mediaURL.path) else { return false }
+            return await postStore.createPost(isImagePost: true, postId: post.id, imageURL: image, videoURL: nil,
+                                              userId: post.user_id, groupId: post.group_id, caption: post.caption,
+                                              latitude: lat, longitude: lon, state: state, created_at: post.created_at)
+        case "video":
+            return await postStore.createPost(isImagePost: false, postId: post.id, imageURL: nil, videoURL: mediaURL,
+                                              userId: post.user_id, groupId: post.group_id, caption: post.caption,
+                                              latitude: lat, longitude: lon, state: state, created_at: post.created_at)
+        default:
+            PendingPostService.shared.remove(post)
+            return false
+        }
     }
 }
