@@ -13,8 +13,10 @@ struct ContentView: View {
     @Environment(\.appEnvironment) var env
     @Environment(\.appDelegate) var appDelegate
     
+    
     var retrievePostService = RetrievePostService()
     var tripService = TripService()
+    var backendService = BackendService()
     
     var client: SupabaseClient {
         SupabaseClient(
@@ -51,6 +53,20 @@ struct ContentView: View {
                     appDelegate.pendingTripId = nil
                 }
             }
+        }
+    }
+    
+    func processJoinTrip(userId: String, tripId: String) {
+        print("Processing join trip: ", tripId)
+        Task{
+            let tripUsers = await tripStore.getUsersInTrip(tripId: tripId)
+            if(tripUsers.contains(where: {$0.id == userId})){
+                ToastManager.shared.error("You are already a member of this trip")
+                return
+            }
+                
+            await tripStore.joinTrip(tripId: tripId, userId: userId)
+            await tripStore.loadTrips(userId: userId)
         }
     }
     
@@ -145,6 +161,12 @@ struct ContentView: View {
                                     appDelegate.pendingFriendId = nil
                                     userView = 2
                                 }
+                                if let joinTripId = appDelegate.pendingJoinTripId{
+                                    if let userId = authStore.user?.id {
+                                        processJoinTrip(userId: userId, tripId: joinTripId)
+                                    }
+                                    appDelegate.pendingJoinTripId = nil
+                                }
                             }
                             .onReceive(NotificationCenter.default.publisher(for: .notificationTapped)) { notification in
                                 print("🔥 Received notificationTapped")
@@ -163,6 +185,12 @@ struct ContentView: View {
                                 if let friendId = info["friendId"] as? String {
                                     appDelegate.pendingFriendId = nil
                                     userView = 2
+                                }
+                                if let joinTripId = info["joinTripId"] as? String {
+                                    if let userId = authStore.user?.id {
+                                        processJoinTrip(userId: userId, tripId: joinTripId)
+                                    }
+                                    appDelegate.pendingJoinTripId = nil
                                 }
                             }
                             .sheet(item: $navigationHandler.selectedPost) { post in

@@ -16,6 +16,7 @@ class AppDelegate: NSObject,
     var pendingPostId: String?
     var pendingTripId: String?
     var pendingFriendId: String?
+    var pendingJoinTripId: String?
     
     weak var authStore: AuthStore? {
         didSet {
@@ -135,6 +136,9 @@ class AppDelegate: NSObject,
                 case "friend":
                     pendingFriendId = id
                     forwarded["friendId"] = id
+                case "joinTrip":
+                    pendingJoinTripId = id
+                    forwarded["joinTripId"] = id
                 default:
                     print("Unknown id_type:", idType)
                 }

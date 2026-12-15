@@ -173,6 +173,37 @@ struct TripService {
             return false
         }
     }
+    
+    func joinTrip(tripId: String, userId: String, backendService: BackendService) async -> Bool {
+        let body: [String: Any] = [
+            "tripId": tripId,
+            "userId": userId
+        ]
+        
+        do {
+            guard let request = try await backendService.loadHttpRequest(path: "trips/joinTrip", body: body) else {
+                ToastManager.shared.error("Error joining")
+                return false
+            }
+            
+            let (data, response) = try await URLSession.shared.data(for: request)
+            
+            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+                print("addUser failed:", (response as? HTTPURLResponse)?.statusCode ?? -1,
+                      String(data: data, encoding: .utf8) ?? "")
+                throw NSError(domain: "joinTrip", code: (response as? HTTPURLResponse)?.statusCode ?? -1)
+            }
+            
+            ToastManager.shared.success("Joined")
+            return true
+            
+        } catch {
+            print(error)
+            ToastManager.shared.error("Error joining trip")
+            return false
+        }
+    }
+
 
     func removeUserFromTrip(tripId: String, userId: String, backendService: BackendService) async -> Bool {
         let body: [String: Any] = [

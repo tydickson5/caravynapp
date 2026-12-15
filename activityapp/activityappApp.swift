@@ -129,6 +129,10 @@ struct activityappApp: App {
             appDelegate.pendingFriendId = id
             NotificationCenter.default.post(name: .notificationTapped, object: nil,
                                             userInfo: ["friendId": id])
+        case "joinTrip":
+            appDelegate.pendingJoinTripId = id
+            NotificationCenter.default.post(name: .notificationTapped, object: nil,
+                                            userInfo: ["joinTripId": id])
         default: break
         }
     }

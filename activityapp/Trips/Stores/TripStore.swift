@@ -82,8 +82,12 @@ class TripStore: ObservableObject {
         defer{isLoading = false}
         
         _ = await tripService.addUserToTrip(tripId: tripId, userId: userId, backendService: backendService)
+
+    }
+    
+    func joinTrip(tripId: String, userId: String) async {
         
-        
+        _ = await tripService.joinTrip(tripId: tripId, userId: userId, backendService: backendService)
     }
     
     func removeUserFromTrip(tripId: String, userId: String) async -> Bool{

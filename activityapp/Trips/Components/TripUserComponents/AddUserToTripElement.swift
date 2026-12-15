@@ -23,6 +23,13 @@ struct AddUserToTripElement: View {
     var friendService = FriendService()
     var backendService = BackendService()
     
+    private var shareURL: URL {
+        URL(string: "https://caravyn.com/joinTrip/\(trip.id)")!
+    }
+    private var shareText: String {
+        "Join my trip \"\(trip.name)\" on Caravyn: \(shareURL.absoluteString)"
+    }
+    
     @State private var showFriends = false
     
     func reloadUserGroups() async {
@@ -43,15 +50,15 @@ struct AddUserToTripElement: View {
             //list of people in trip (could be not friend)
             VStack(alignment: .leading){
                 Text("Current members").font(.caption)
-                ForEach(peopleInTrip, id: \.id){ user in
-                    Divider()
-                    HStack{
-                        Text(user.username)
-                            .padding()
-                        Spacer()
+                VStack(spacing: 0) {
+                    ForEach(peopleInTrip, id: \.id) { user in
+                        HStack {
+                            Text(user.username)
+                            Spacer()
+                        }
+                        .padding(.vertical, 10)
+                        Divider()
                     }
-                    
-                    
                 }
             }
             .frame(maxWidth: .infinity)
@@ -81,23 +88,35 @@ struct AddUserToTripElement: View {
             .padding(.bottom, 20)
             
             if showFriends {
+                HStack{
+                    ShareLink(
+                        item: shareText,
+                        subject: Text("Join \(trip.name)")
+                    ) {
+                        Label("Share link to join trip", systemImage: "square.and.arrow.up")
+                            .foregroundStyle(.lightBlue)
+                    }
+                    
+                    Spacer()
+                }
+                
                 //list of users friends not in trip with add buttons
-                ForEach(friendsNotInTrip, id: \.id){ user in
-                    Divider()
-                    HStack{
-                        Text(user.username)
-                        Spacer()
-                        Button(action: {
-                            Task {
-                                let _ = await tripStore.addUserToTrip(tripId: trip.id, userId: user.id)
-                                
-                                await reloadUserGroups()
+                VStack(spacing: 0) {
+                    ForEach(friendsNotInTrip, id: \.id) { user in
+                        HStack {
+                            Text(user.username)
+                            Spacer()
+                            Button(action: {
+                                Task {
+                                    let _ = await tripStore.addUserToTrip(tripId: trip.id, userId: user.id)
+                                    await reloadUserGroups()
+                                }
+                            }) {
+                                Image(systemName: "plus")
                             }
-                            
-                        }){
-                            Image(systemName: "plus")
                         }
-                        
+                        .padding(.vertical, 10)
+                        Divider()
                     }
                 }
             }
