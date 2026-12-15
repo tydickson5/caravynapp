@@ -23,7 +23,7 @@ struct PostListElement: View {
 
     func buildFeed() {
         let start = trip!.created_at
-        let end = trip?.ended_at ?? ""
+        let end = trip?.ended_at ?? "9999-12-31T23:59:59+00:00"
 
         let tripPosts = posts
             .filter { $0.created_at >= start && $0.created_at <= end }
